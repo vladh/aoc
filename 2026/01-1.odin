@@ -44,16 +44,10 @@ main :: proc() {
         fmt.printfln("label %d\tfreq %d", container.label, container.freq)
     }
 
-    part1_result :=
+    result :=
         containers[len(containers) - 1].label *
         containers[len(containers) - 2].label *
         containers[len(containers) - 3].label
 
-    part2_result :=
-        containers[0].label *
-        containers[1].label *
-        containers[2].label
-
-    fmt.printfln("Part 1\t%d", part1_result)
-    fmt.printfln("Part 2\t%d", part2_result)
+    fmt.printfln("%d", result)
 }
