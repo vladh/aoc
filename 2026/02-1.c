@@ -6,7 +6,7 @@ int main() {
     u32 pos = 0;
     int ch;
 
-    int dist[256];
+    u32 dist[256];
     dist['r'] = 0;
     dist['o'] = 1;
     dist['y'] = 2;
@@ -15,7 +15,7 @@ int main() {
     dist['v'] = 5;
 
     while ((ch = fgetc(f)) >= 'a') {
-        int diff = ((6 - (pos % 6)) + dist[ch]) % 6;
+        u32 diff = ((6 - (pos % 6)) + dist[ch]) % 6;
         if (diff == 0) { diff = 6; }
         pos += diff;
     }
