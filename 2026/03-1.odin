@@ -17,7 +17,7 @@ main :: proc() {
     for line in strings.split_lines_iterator(&str_data) {
         for ch, col in line {
             if (ch == '#') {
-                field[row][col] = true
+                field[col][row] = true
             }
         }
         row += 1
