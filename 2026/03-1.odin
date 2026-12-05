@@ -13,30 +13,33 @@ main :: proc() {
     defer delete(data, context.allocator)
 
     str_data := string(data)
-    row := 0
+    y := 0
     for line in strings.split_lines_iterator(&str_data) {
-        for ch, col in line {
+        for ch, x in line {
             if (ch == '#') {
-                field[col][row] = true
+                field[x][y] = true
             }
         }
-        row += 1
+        y += 1
     }
-    n_rows = row
+    n_rows = y
 
     n_squares: int
 
-    for row in 0..<n_rows {
-        for col in 0..<n_rows {
-            max_offset := min(n_rows - row, n_rows - col) - 1
+    for y0 in 0..<n_rows {
+        for x0 in 0..<n_rows {
+            if (!field[x0][y0]) {
+                continue;
+            }
+            max_offset := min(n_rows - y0, n_rows - x0) - 1
             for offset in 1..=max_offset {
                 if (
-                    field[row         ][col         ] &&
-                    field[row + offset][col         ] &&
-                    field[row         ][col + offset] &&
-                    field[row + offset][col + offset]
+                    field[x0         ][y0         ] &&
+                    field[x0 + offset][y0         ] &&
+                    field[x0         ][y0 + offset] &&
+                    field[x0 + offset][y0 + offset]
                 ) {
-                    fmt.printfln("%d, %d (+ %d)", row, col, offset);
+                    fmt.printfln("%d, %d (+ %d)", x0, y0, offset);
                     n_squares += 1;
                 }
             }
