@@ -22,7 +22,7 @@ main :: proc() {
     y := 0
     for line in strings.split_lines_iterator(&str_data) {
         for ch, x in line {
-            if (ch == '#') {
+            if ch == '#' {
                 field[x][y] = true
             }
         }
@@ -34,7 +34,7 @@ main :: proc() {
 
     for y0 in 0..<n_rows {
         for x0 in 0..<n_rows {
-            if (!field[x0][y0]) {
+            if !field[x0][y0] {
                 continue;
             }
             max_offset := n_rows - 1
@@ -48,7 +48,7 @@ main :: proc() {
                         get_elem(field, x1, y1) &&
                         get_elem(field, x2, y2) &&
                         get_elem(field, x3, y3)
-                    // if (false) {
+                    // if false {
                     //     fmt.printfln("x %d\ty %d\to %d\tr %d\t= %t", x0, y0, offset, rotation, square_found);
                     //     fmt.printf("%2d,%2d,%t\t", x0, y0, get_elem(field, x0, y0));
                     //     fmt.printf("%2d,%2d,%t\t", x1, y1, get_elem(field, x1, y1));
@@ -57,7 +57,7 @@ main :: proc() {
                     //     fmt.println();
                     //     fmt.println();
                     // }
-                    if (square_found) {
+                    if square_found {
                         n_squares += 1;
                     }
                 }

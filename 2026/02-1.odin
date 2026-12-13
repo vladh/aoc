@@ -24,7 +24,7 @@ main :: proc() {
 
     for ch in strings.trim_space(string(data)) {
         diff := ((6 - (pos % 6)) + dist[ch]) % 6
-        if (diff == 0) { diff = 6 }
+        if diff == 0 { diff = 6 }
         pos += diff;
     }
 

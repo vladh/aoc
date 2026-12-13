@@ -27,14 +27,14 @@ main :: proc() {
     barrier := 0
 
     for ch in strings.trim_space(string(data)) {
-        if (counts[ch] > 0 || ch == 'r') {
+        if counts[ch] > 0 || ch == 'r' {
             pos += 6;
         }
         counts[ch] += 1;
     }
 
     for candidate in "vbgyo" {
-        if (counts[candidate] > 0) {
+        if counts[candidate] > 0 {
             pos += 5 - barrier;
             barrier = 0
         } else {

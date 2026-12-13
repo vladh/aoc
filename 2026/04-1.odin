@@ -23,14 +23,14 @@ main :: proc() {
             for char, string_idx in line {
                 pattern_idx := string_idx % pattern_len
                 if char != '?' {
-                    if (constraints[pattern_idx] != 0 && constraints[pattern_idx] != char) {
+                    if constraints[pattern_idx] != 0 && constraints[pattern_idx] != char {
                         is_possible = false
                         break
                     }
                     constraints[pattern_idx] = char
                 }
             }
-            if (is_possible) {
+            if is_possible {
                 fmt.printfln("%2d\t%10s\t%s", pattern_len, line, constraints)
                 pattern_len_sum += pattern_len
                 break
