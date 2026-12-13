@@ -31,28 +31,28 @@ Inst :: union { InstAppend, InstMul, InstDiv, InstReplace, InstOct, InstBksp }
 make_inst :: proc(raw_source: string) -> Inst {
     source := strings.trim(raw_source, "[]\n")
 
-    if (len(source) == 1) {
+    if len(source) == 1 {
         num, strconv_ok := strconv.parse_u64(source, 10)
         assert(strconv_ok)
         return InstAppend { num = num }
-    } else if (strings.starts_with(source, "*")) {
+    } else if strings.starts_with(source, "*") {
         num_source, substr_ok := strings.substring_from(source, 1)
         assert(substr_ok)
         num, strconv_ok := strconv.parse_u64(num_source, 10)
         assert(strconv_ok)
         return InstMul { num = num }
-    } else if (strings.starts_with(source, "/")) {
+    } else if strings.starts_with(source, "/") {
         num_source, substr_ok := strings.substring_from(source, 1)
         assert(substr_ok)
         num, strconv_ok := strconv.parse_u64(num_source, 10)
         assert(strconv_ok)
         return InstDiv { num = num }
-    } else if (strings.contains(source, "->")) {
+    } else if strings.contains(source, "->") {
         parts := strings.split(source, "->")
         return InstReplace { from = parts[0], to = parts[1] }
-    } else if (strings.contains(source, "oct")) {
+    } else if strings.contains(source, "oct") {
         return InstOct {}
-    } else if (strings.contains(source, "bksp")) {
+    } else if strings.contains(source, "bksp") {
         return InstBksp {}
     }
     fmt.eprintln(raw_source)
@@ -91,7 +91,7 @@ apply_inst :: proc(result: u64, inst: Inst) -> u64 {
 }
 
 enumerate :: proc(result: u64, steps_left: int, instset: [dynamic]Inst, result_map: ^map[u64]bool) {
-    if (steps_left == 0) {
+    if steps_left == 0 {
         result_map[result] = true
         return
     }
