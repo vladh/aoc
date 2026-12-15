@@ -31,7 +31,6 @@ main :: proc() {
     adj_lists: [MAX_N_NODES][4]int
     adj_counts: [MAX_N_NODES]int
     corners: [4]int
-    corner_dists: [4][MAX_N_NODES]int
 
     str_data := string(data)
     for line in strings.split_lines_iterator(&str_data) {
@@ -57,6 +56,8 @@ main :: proc() {
         }
     }
     assert(idx_next_corner == 4)
+
+    corner_dists: [4][MAX_N_NODES]int
 
     for corner, idx in corners {
         make_dists(&corner_dists[idx], corner, 0, adj_lists, adj_counts)
