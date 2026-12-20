@@ -30,7 +30,7 @@ main :: proc() {
 
     adj_lists: [MAX_N_NODES][4]int
     adj_counts: [MAX_N_NODES]int
-    corners: [4]int
+    corner_ids: [4]int
 
     str_data := string(data)
     for line in strings.split_lines_iterator(&str_data) {
@@ -47,74 +47,128 @@ main :: proc() {
         }
     }
 
-    idx_next_corner := 0
+    next_corner_index := 0
     for adj_count, idx in adj_counts {
         if adj_count == 2 {
-            assert(idx_next_corner < 4)
-            corners[idx_next_corner] = idx
-            idx_next_corner += 1
+            assert(next_corner_index < 4)
+            corner_ids[next_corner_index] = idx
+            next_corner_index += 1
         }
     }
-    assert(idx_next_corner == 4)
+    assert(next_corner_index == 4)
 
     corner_dists: [4][MAX_N_NODES]int
 
-    for corner, idx in corners {
-        make_dists(&corner_dists[idx], corner, 0, adj_lists, adj_counts)
+    for corner_id, idx in corner_ids {
+        make_dists(&corner_dists[idx], corner_id, 0, adj_lists, adj_counts)
     }
 
     side_width := min(
-        corner_dists[0][corners[1]],
-        corner_dists[0][corners[2]],
-        corner_dists[0][corners[3]]
+        corner_dists[0][corner_ids[1]],
+        corner_dists[0][corner_ids[2]],
+        corner_dists[0][corner_ids[3]]
     ) + 1
     dim_bound := side_width - 1
+
+    distal_corner_index: int
+    distal_corner_dist := 0
+    for corner_index in 1..=3 {
+        corner_dist := corner_dists[0][corner_ids[1]]
+        if corner_dist > distal_corner_dist {
+            distal_corner_index = corner_index
+            distal_corner_dist = corner_dist
+        }
+    }
+    fmt.printfln("the distal corner for 0 is %d", distal_corner_index)
+
+    basis_vector_corner_indices: [2]int
+    next_basis_vector_index := 0
+
+    for corner_index in 1..=3 {
+        if corner_index != distal_corner_index {
+            basis_vector_corner_indices[next_basis_vector_index] = corner_index
+            next_basis_vector_index += 1
+        }
+    }
+
+    coords: [MAX_N_NODES][2]int
 
     year_dists: [MAX_N_NODES]int
     make_dists(&year_dists, 2026, 0, adj_lists, adj_counts)
 
-    coords: [4][2]int
-    coords[1] = {47, 30}
-    coords[2] = {29, 59}
-    coords[3] = {56, 35}
+    point_coords: [4][2]int
+    point_coords[1] = {47, 30}
+    point_coords[2] = {29, 59}
+    point_coords[3] = {56, 35}
 
-    for point in 1..=3 {
-        for corner, idx_corner in corners {
-            manhattan := abs(dim_bound - coords[point][0]) + abs(dim_bound - coords[point][1])
-            fmt.printfln("corner %d -> point %d = dist %d manhattan %d",
-                corner, point, corner_dists[idx_corner][point], manhattan)
+    for x in 0..=80 {
+        for y in 0..=80 {
+            is_point := 0
+            for idx in 1..=3 {
+                if x == point_coords[idx][0] && y == point_coords[idx][1] {
+                    is_point = idx
+                }
+            }
+            found := true
+            for point in 1..=3 {
+                manhattan_dist := abs(x - (dim_bound - point_coords[point][0])) +
+                    abs(y - (dim_bound - point_coords[point][1]))
+                if year_dists[point] != manhattan_dist {
+                    found = false
+                    break
+                }
+            }
+            dist_to_p1 := abs(x - point_coords[1][0]) + abs(y - point_coords[1][1])
+            dist_to_p2 := abs(x - point_coords[2][0]) + abs(y - point_coords[2][1])
+            dist_to_p3 := abs(x - point_coords[3][0]) + abs(y - point_coords[3][1])
+            if found {
+                fmt.printfln("(%d, %d)", x, y)
+                fmt.print("@")
+            } else if is_point > 0 {
+                fmt.printf("%d", is_point)
+            } else if (
+                dist_to_p1 == corner_dists[0][1] &&
+                dist_to_p2 == corner_dists[0][2] &&
+                dist_to_p3 == corner_dists[0][3]
+            ) {
+                fmt.print("A")
+            } else if (
+                dist_to_p1 == corner_dists[1][1] &&
+                dist_to_p2 == corner_dists[1][2] &&
+                dist_to_p3 == corner_dists[1][3]
+            ) {
+                fmt.print("D")
+            } else if (
+                dist_to_p1 == corner_dists[2][1] &&
+                dist_to_p2 == corner_dists[2][2] &&
+                dist_to_p3 == corner_dists[2][3]
+            ) {
+                fmt.print("C")
+            } else if (
+                dist_to_p1 == corner_dists[3][1] &&
+                dist_to_p2 == corner_dists[3][2] &&
+                dist_to_p3 == corner_dists[3][3]
+            ) {
+                fmt.print("B")
+            } else if (abs(x - point_coords[1][0]) + abs(y - point_coords[1][1])) == year_dists[1] {
+                fmt.print("a")
+            } else if (abs(x - point_coords[2][0]) + abs(y - point_coords[2][1])) == year_dists[2] {
+                fmt.print("b")
+            } else if (abs(x - point_coords[3][0]) + abs(y - point_coords[3][1])) == year_dists[3] {
+                fmt.print("c")
+            } else {
+                fmt.print(".")
+            }
+            fmt.print(" ")
         }
+        fmt.println()
     }
 
-    // for x in 0..=80 {
-    //     for y in 0..=80 {
-    //         printed := false
-    //         for idx in 1..=3 {
-    //             if x == coords[idx][0] && y == coords[idx][1] {
-    //                 fmt.print("X")
-    //                 printed = true
-    //             }
-    //         }
-    //         found := true
-    //         for node in 1..=3 {
-    //             manhattan_dist := abs(x - coords[node][0]) + abs(y - coords[node][1])
-    //             if year_dists[node] != manhattan_dist {
-    //                 found = false
-    //                 break
-    //             }
-    //         }
-    //         if found {
-    //             fmt.print("@")
-    //             // fmt.printfln("(%d, %d)", x, y)
-    //         }
-    //         if !printed {
-    //             fmt.print(".")
-    //         }
-    //     }
-    //     fmt.println()
-    // }
-    //
-    // fmt.println("d(2026, 1) =", year_dists[1])
-    // fmt.println("d(2026, 2) =", year_dists[2])
-    // fmt.println("d(2026, 3) =", year_dists[3])
+    fmt.println("d(2026, 1) =", year_dists[1])
+    fmt.println("d(2026, 2) =", year_dists[2])
+    fmt.println("d(2026, 3) =", year_dists[3])
+    fmt.println("d(c0, 2) =", corner_dists[0][2])
+    fmt.println("d(c1, 2) =", corner_dists[1][2])
+    fmt.println("d(c2, 2) =", corner_dists[2][2])
+    fmt.println("d(c3, 2) =", corner_dists[3][2])
 }
